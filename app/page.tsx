@@ -1,185 +1,139 @@
-"use client"
+'use client'
 
-import Image from "next/image"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { ArrowRight, Lock, Zap, Globe, Gift, Eye, CreditCard, Hand } from "lucide-react"
-import { Header } from "@/components/header"
-import { FeaturedArtworks } from "@/components/featured-artworks"
-import { Footer } from "@/components/footer"
+import { BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts'
+import { Card } from '@/components/ui/card'
+import { AlertCircle, CheckCircle2, Clock, TrendingUp } from 'lucide-react'
 
-export default function Home() {
+const kpiData = [
+  { label: 'Total Units', value: 156, icon: TrendingUp, color: 'text-blue-600' },
+  { label: 'Ready for Use', value: 142, icon: CheckCircle2, color: 'text-green-600' },
+  { label: 'Pending Inspection', value: 10, icon: Clock, color: 'text-yellow-600' },
+  { label: 'Expired', value: 4, icon: AlertCircle, color: 'text-red-600' },
+]
+
+const statusData = [
+  { name: 'Ready', value: 142, fill: '#22c55e' },
+  { name: 'Pending', value: 10, fill: '#eab308' },
+  { name: 'Expired', value: 4, fill: '#ef4444' },
+]
+
+const locationData = [
+  { name: 'Building A', ready: 45, pending: 3, expired: 1 },
+  { name: 'Building B', ready: 38, pending: 2, expired: 1 },
+  { name: 'Building C', ready: 35, pending: 3, expired: 2 },
+  { name: 'Building D', ready: 24, pending: 2, expired: 0 },
+]
+
+export default function Dashboard() {
   return (
-    <>
-      <Header />
-      <main>
-        {/* Hero Section */}
-        <section className="relative bg-background flex items-center overflow-hidden min-h-[calc(100vh-72px)] min-h-[calc(100svh-72px)]">
-          <div className="pointer-events-none absolute inset-0">
-            {[...Array(12)].map((_, i) => (
-              <div
-                key={i}
-                className="kc-node kc-float"
-                style={{
-                  left: `${(i * 83) % 100}%`,
-                  top: `${(i * 47) % 100}%`,
-                  animationDelay: `${-i * 0.6}s`,
-                  animationDuration: `${10 + (i % 5) * 2}s`,
-                  opacity: 0.08 + (i % 4) * 0.03,
-                  ['--kc-scale' as any]: 0.6 + (i % 5) * 0.15,
-                }}
-              />
-            ))}
-          </div>
+    <div className="p-8 space-y-8">
+      {/* Page Header */}
+      <div>
+        <h1 className="text-4xl font-bold text-foreground">Dashboard</h1>
+        <p className="text-muted-foreground mt-2">Fire Extinguisher Management System - Control Room</p>
+      </div>
 
-          <div className="container mx-auto px-4 py-12 relative">
-            <div className="grid lg:grid-cols-12 gap-10 items-center">
-              <div className="lg:col-span-6">
-                <h1 className="text-5xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
-                  Protect and Share Your Digital Art
-                </h1>
-                <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
-                  Own your creative work with blockchain verification. Control how others use it. Get rewarded fairly.
-                  KuraChain Hub makes it simple.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/auth?type=creator">
-                    <Button size="lg" className="w-full sm:w-auto bg-primary hover:bg-primary/90">
-                      Sign Up as Creator
-                      <ArrowRight className="ml-2 w-4 h-4" />
-                    </Button>
-                  </Link>
-                  <Link href="/auth?type=viewer">
-                    <Button
-                      size="lg"
-                      variant="outline"
-                      className="w-full sm:w-auto border-secondary text-secondary hover:bg-secondary/10 bg-transparent"
-                    >
-                      Sign Up as Viewer
-                      <ArrowRight className="ml-2 w-4 h-4" />
-                    </Button>
-                  </Link>
+      {/* KPI Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {kpiData.map((kpi) => {
+          const Icon = kpi.icon
+          return (
+            <Card key={kpi.label} className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-muted-foreground">{kpi.label}</p>
+                  <p className="text-3xl font-bold text-foreground mt-2">{kpi.value}</p>
                 </div>
+                <Icon className={`w-8 h-8 ${kpi.color}`} />
               </div>
-              <div className="lg:col-span-6">
-                <div className="relative mx-auto w-full max-w-xl aspect-[4/3]">
-                  <div className="absolute inset-0 rounded-2xl border border-border bg-card overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/18 via-accent/10 to-secondary/18" />
-                  </div>
+            </Card>
+          )
+        })}
+      </div>
 
-                  <div className="absolute inset-0">
-                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-                      <div className="rounded-full border border-border bg-background/70 p-4 shadow-lg backdrop-blur-sm">
-                        <Image src="/Logo.png" alt="KuraChain Hub" width={92} height={92} className="rounded-full" />
-                      </div>
-                    </div>
+      {/* Charts Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Status Distribution Pie Chart */}
+        <Card className="p-6 lg:col-span-1">
+          <h2 className="text-lg font-semibold text-foreground mb-4">Status Distribution</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={statusData}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                label={({ name, value }) => `${name}: ${value}`}
+                outerRadius={80}
+                fill="#8884d8"
+                dataKey="value"
+              >
+                {statusData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.fill} />
+                ))}
+              </Pie>
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
+        </Card>
 
-                    <div className="absolute left-6 top-6 w-[240px] rounded-xl border border-border bg-background/55 p-4 backdrop-blur-sm shadow-sm">
-                      <div className="flex items-start gap-3">
-                        <Lock className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                        <div>
-                          <h3 className="font-semibold text-foreground">Verified Ownership</h3>
-                          <p className="text-sm text-muted-foreground">Immutable blockchain proof</p>
-                        </div>
-                      </div>
-                    </div>
+        {/* Units by Location Bar Chart */}
+        <Card className="p-6 lg:col-span-2">
+          <h2 className="text-lg font-semibold text-foreground mb-4">Extinguishers by Location</h2>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={locationData}>
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="ready" fill="#22c55e" name="Ready" />
+              <Bar dataKey="pending" fill="#eab308" name="Pending" />
+              <Bar dataKey="expired" fill="#ef4444" name="Expired" />
+            </BarChart>
+          </ResponsiveContainer>
+        </Card>
+      </div>
 
-                    <div className="absolute right-6 top-6 w-[240px] rounded-xl border border-border bg-background/55 p-4 backdrop-blur-sm shadow-sm">
-                      <div className="flex items-start gap-3">
-                        <Zap className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" />
-                        <div>
-                          <h3 className="font-semibold text-foreground">Smart Licensing</h3>
-                          <p className="text-sm text-muted-foreground">Control usage rights easily</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="absolute left-1/2 bottom-6 -translate-x-1/2 w-[260px] rounded-xl border border-border bg-background/55 p-4 backdrop-blur-sm shadow-sm">
-                      <div className="flex items-start gap-3">
-                        <Globe className="w-5 h-5 text-secondary flex-shrink-0 mt-0.5" />
-                        <div>
-                          <h3 className="font-semibold text-foreground">Global Market</h3>
-                          <p className="text-sm text-muted-foreground">Connect with creators worldwide</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Features Section */}
-        <section className="py-20 bg-background">
-          <div className="container mx-auto px-4">
-            <h2 className="text-4xl font-bold text-center mb-16">How It Works</h2>
-            <div className="grid md:grid-cols-3 gap-8">
-              <div className="p-8 border border-border rounded-xl hover:shadow-lg transition-shadow">
-                <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center text-white font-bold mb-4">
-                  1
-                </div>
-                <h3 className="text-xl font-semibold mb-3">Upload Your Work</h3>
-                <p className="text-muted-foreground">
-                  Creators upload images, music, code, videos, and more. Every upload gets a unique blockchain
-                  fingerprint.
-                </p>
-              </div>
-              <div className="p-8 border border-border rounded-xl hover:shadow-lg transition-shadow">
-                <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center text-white font-bold mb-4">
-                  2
-                </div>
-                <h3 className="text-xl font-semibold mb-3">Set License Terms</h3>
-                <p className="text-muted-foreground">
-                  Choose how your work can be used: free with credit, view-only, paid license, or permission required.
-                </p>
-              </div>
-              <div className="p-8 border border-border rounded-xl hover:shadow-lg transition-shadow">
-                <div className="w-12 h-12 bg-primary rounded-lg flex items-center justify-center text-white font-bold mb-4">
-                  3
-                </div>
-                <h3 className="text-xl font-semibold mb-3">Track & Earn</h3>
-                <p className="text-muted-foreground">
-                  See who viewed, used, or requested permission for your work. Earn from licenses automatically.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* License Options */}
-        <section className="py-20 bg-background">
-          <div className="container mx-auto px-4">
-            <h2 className="text-4xl font-bold text-center mb-4">Flexible License Options</h2>
-            <p className="text-center text-muted-foreground text-lg mb-16 max-w-2xl mx-auto">
-              Control exactly how others can use your creative work
-            </p>
-            <div className="grid md:grid-cols-4 gap-6">
+      {/* Recent Inspections Table */}
+      <Card className="p-6">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Recent Inspections</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="text-left py-3 px-4 font-semibold text-foreground">Unit ID</th>
+                <th className="text-left py-3 px-4 font-semibold text-foreground">Location</th>
+                <th className="text-left py-3 px-4 font-semibold text-foreground">Inspector</th>
+                <th className="text-left py-3 px-4 font-semibold text-foreground">Date</th>
+                <th className="text-left py-3 px-4 font-semibold text-foreground">Status</th>
+              </tr>
+            </thead>
+            <tbody>
               {[
-                { title: "Free to Use", icon: Gift, desc: "Anyone can use it with credit", iconClassName: "text-primary" },
-                { title: "Free to View", icon: Eye, desc: "View only, no copying", iconClassName: "text-secondary" },
-                { title: "Paid License", icon: CreditCard, desc: "Users pay for access", iconClassName: "text-accent" },
-                { title: "Permission Only", icon: Hand, desc: "You approve each use", iconClassName: "text-muted-foreground" },
-              ].map((option, i) => (
-                <div
-                  key={i}
-                  className="p-6 bg-card border border-border rounded-lg text-center hover:border-secondary transition-colors"
-                >
-                  <div className="mb-3 flex justify-center">
-                    <option.icon className={`w-10 h-10 ${option.iconClassName}`} />
-                  </div>
-                  <h3 className="font-semibold text-lg mb-2">{option.title}</h3>
-                  <p className="text-sm text-muted-foreground">{option.desc}</p>
-                </div>
+                { id: 'EXT-001', location: 'Building A - Floor 2', inspector: 'John Smith', date: '2024-01-18', status: 'Pass' },
+                { id: 'EXT-012', location: 'Building B - Floor 1', inspector: 'Jane Doe', date: '2024-01-17', status: 'Pass' },
+                { id: 'EXT-045', location: 'Building C - Floor 3', inspector: 'John Smith', date: '2024-01-16', status: 'Needs Service' },
+                { id: 'EXT-089', location: 'Building D - Floor 1', inspector: 'Mike Johnson', date: '2024-01-15', status: 'Pass' },
+                { id: 'EXT-102', location: 'Building A - Floor 1', inspector: 'Jane Doe', date: '2024-01-14', status: 'Pass' },
+              ].map((inspection) => (
+                <tr key={inspection.id} className="border-b border-border hover:bg-muted">
+                  <td className="py-3 px-4 text-foreground font-medium">{inspection.id}</td>
+                  <td className="py-3 px-4 text-muted-foreground">{inspection.location}</td>
+                  <td className="py-3 px-4 text-muted-foreground">{inspection.inspector}</td>
+                  <td className="py-3 px-4 text-muted-foreground">{inspection.date}</td>
+                  <td className="py-3 px-4">
+                    <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
+                      inspection.status === 'Pass' 
+                        ? 'bg-green-100 text-green-700' 
+                        : 'bg-yellow-100 text-yellow-700'
+                    }`}>
+                      {inspection.status}
+                    </span>
+                  </td>
+                </tr>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Featured Artworks */}
-        <FeaturedArtworks />
-      </main>
-      <Footer />
-    </>
+            </tbody>
+          </table>
+        </div>
+      </Card>
+    </div>
   )
 }
